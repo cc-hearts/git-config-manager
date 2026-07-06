@@ -89,7 +89,7 @@ pnpm make         # 生成安装包（dmg / rpm / deb / squirrel）
 
 ## 目录结构
 
-```
+```text
 src/
 ├── main.ts                  # 主进程：窗口、IPC（逻辑委托给 core）
 ├── preload.ts               # contextBridge 桥接
