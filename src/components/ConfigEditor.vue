@@ -570,8 +570,9 @@ watch(
   padding: 0 24px;
 }
 
-.editor-tabs :deep(.ant-tabs-content-holder) {
+.editor-tabs :deep(.ant-tabs-body-holder) {
   overflow: auto;
+  min-height: 0;
 }
 
 .field-group {
