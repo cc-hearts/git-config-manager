@@ -16,18 +16,13 @@
         </div>
       </div>
       <div class="header-actions">
-        <a-dropdown v-if="project && profiles.length" placement="bottomRight">
+        <a-dropdown
+          v-if="project && profiles.length"
+          placement="bottomRight"
+          :trigger="['click']"
+          :menu="{ items: profileMenuItems, onClick: handleApplyProfile }"
+        >
           <a-button>应用档案 <DownOutlined /></a-button>
-          <template #overlay>
-            <a-menu @click="handleApplyProfile">
-              <a-menu-item v-for="p in profiles" :key="p.id">
-                <div class="profile-menu-item">
-                  <span>{{ p.name }}</span>
-                  <span class="profile-menu-count">{{ p.entries.length }} 项</span>
-                </div>
-              </a-menu-item>
-            </a-menu>
-          </template>
         </a-dropdown>
         <a-button @click="loadAll" :loading="loading">刷新</a-button>
         <a-button v-if="project" @click="revealProject">在 Finder 中打开</a-button>
@@ -192,7 +187,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, h, reactive, ref, watch } from 'vue';
 import { message } from 'antdv-next';
 import type { TableColumnsType } from 'antdv-next';
 import { DownOutlined, ReloadOutlined } from './icons';
@@ -380,6 +375,16 @@ const resetField = async (field: KnownField) => {
 // ----- 档案 -----
 const profileIdMap = computed(
   () => new Map(props.profiles.map((p) => [p.id, p])),
+);
+
+const profileMenuItems = computed(() =>
+  props.profiles.map((p) => ({
+    key: p.id,
+    label: h('div', { class: 'profile-menu-item' }, [
+      h('span', null, p.name),
+      h('span', { class: 'profile-menu-count' }, `${p.entries.length} 项`),
+    ]),
+  })),
 );
 
 const handleApplyProfile = async (menu: { key: string }) => {
