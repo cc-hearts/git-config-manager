@@ -1,6 +1,6 @@
 # Git Config Manager
 
-集中管理多个本地项目的 Git 配置信息（`user` / 签名 / 编辑器 / 行为等），支持配置档案一键应用到任意项目。基于 Electron + Vite + Vue 3 + Ant Design Vue（antdv-next）构建，深色工作台风格。
+集中管理多个本地项目的 Git 配置信息（`user` / 签名 / 编辑器 / 行为等），支持配置档案一键应用到任意项目。基于 Tauri 2 + Vite + Vue 3 + Ant Design Vue（antdv-next）构建，深色工作台风格。
 
 ## 功能
 
@@ -19,95 +19,58 @@
   - **导入 / 导出**：导出全部档案为 JSON 文件，换机迁移后导入（同名档案自动更新，不同名新增）
   - 可从某个项目导入现有配置生成档案
 
-所有项目列表与档案持久化在 `~/.git-config-manager/` 目录下的 JSON 文件中（桌面端与 CLI 共用同一份数据，完全互通），git 配置通过调用本地 `git config` 读写，不会修改你的源码。
-
-## 命令行（CLI）
-
-除了桌面应用，本项目还提供 `gcm` 命令行工具，与桌面端共用 `~/.git-config-manager/` 数据，可在脚本 / SSH / 远程环境中使用。
-
-### 安装
-
-```bash
-pnpm install
-pnpm build:cli            # 产出 dist/cli.js
-pnpm link --global        # 全局注册 gcm 命令（或 npm link）
-```
-
-也可不全局安装，直接用 `pnpm cli ...` 或 `node dist/cli.js ...`。
-
-### 常用命令
-
-```bash
-# 配置读写（默认当前仓库 local；-g 全局；-p 指定项目）
-gcm config set user.name "Carl"             # 写入当前仓库
-gcm config set user.email carl@x.com -g      # 写入全局
-gcm config get user.email                    # 读单个值（仅输出值，便于管道）
-gcm config list                              # 列出当前仓库所有配置
-gcm config unset user.name                   # 移除
-gcm config fields                            # 查看常用字段参考
-
-# 项目登记
-gcm projects add [path]                      # 登记（默认当前目录）
-gcm projects list
-gcm projects remove <id|path|.>
-gcm projects refresh [.]                     # 刷新分支/远端信息
-
-# 配置档案
-gcm profile create work -e user.name=Carl -e user.email=carl@x.com -d "工作账号"
-gcm profile create forked --from-project .   # 从当前仓库 local 配置生成档案
-gcm profile list
-gcm profile show work
-gcm profile apply work                       # 应用到当前仓库
-gcm profile apply work . ../other-repo       # 批量应用到多个项目
-gcm profile export ./profiles.json           # 导出（缺省输出到 stdout）
-gcm profile import ./profiles.json           # 导入（按名称合并）
-gcm profile delete work
-```
-
-`-p <path|id|.>` 可指定任意项目（`.` 表示当前目录，也可传已登记项目 ID）；`-s <local|global|system>` 或 `-g` 指定作用域。
+所有项目列表与档案持久化在 `~/.git-config-manager/` 目录下的 JSON 文件中，git 配置通过调用本地 `git config` 读写，不会修改你的源码。
 
 ## 开发
 
 ```bash
 pnpm install
-pnpm dev          # 启动开发模式（自动打开 DevTools）
+pnpm dev          # tauri dev：启动 Vite (1420) + Rust 后端，自动打开窗口
 ```
+
+如需单独调试前端（不走 Tauri IPC，`invoke` 会失败），可用 `pnpm dev:web`。
 
 ## 打包
 
 ```bash
-pnpm package      # 输出到 out/
-pnpm make         # 生成安装包（dmg / rpm / deb / squirrel）
+pnpm build        # tauri build：构建前端 + 编译 Rust，产出安装包
 ```
+
+产物在 `src-tauri/target/release/bundle/` 下（macOS 为 `.dmg` / `.app`，Linux 为 `.deb` / `.rpm`，Windows 为 `.msi` / `.exe`）。
 
 ## 技术栈
 
-- Electron 40 + electron-forge（Vite 插件）
+- Tauri 2（Rust 后端）+ Vite（前端）
 - Vue 3 + antdv-next + UnoCSS
 - TypeScript
-- 通过 `contextBridge` 暴露 `window.gitConfig` API，主进程负责所有 `git` 调用与文件持久化
+- 渲染进程通过 `@tauri-apps/api/core` 的 `invoke` 调用 Rust 端 `#[tauri::command]`，Rust 后端负责所有 `git` 调用与文件持久化
+- 插件：`tauri-plugin-dialog`（目录选择 / 导入导出文件对话框）、`tauri-plugin-opener`（在 Finder 中定位）、`tauri-plugin-log`
 
 ## 目录结构
 
 ```text
-src/
-├── main.ts                  # 主进程：窗口、IPC（逻辑委托给 core）
-├── preload.ts               # contextBridge 桥接
-├── renderer.ts              # Vue 入口
-├── App.vue                  # 布局与路由
-├── shared/types.ts          # 共享类型 + 常用字段定义
-├── core/                    # 纯 Node 核心：git 操作 + 持久化（桌面端与 CLI 共用）
-│   ├── git.ts
-│   ├── store.ts
-│   ├── util.ts
-│   └── index.ts
-├── cli/                     # gcm 命令行入口
-│   ├── index.ts
-│   └── color.ts
-├── theme/antd-theme.ts      # 深色主题
+src/                        # 前端（Vue 3 渲染进程）
+├── App.vue                 # 布局与路由
+├── renderer.ts             # Vue 入口
+├── api.ts                  # 唯一 IPC 入口：每个方法包一层 invoke()
+├── shared/types.ts         # 共享类型 + 常用字段定义（含 GitConfigAPI 接口）
+├── theme/antd-theme.ts     # 深色主题
 └── components/
-    ├── ProjectSidebar.vue   # 侧边栏：项目列表 / 全局 / 档案
-    ├── ConfigEditor.vue     # 配置编辑器（项目 local 与 全局 global 复用）
-    ├── ProfileManager.vue   # 配置档案管理
-    └── icons.ts             # 图标统一导入
+    ├── ProjectSidebar.vue  # 侧边栏：项目列表 / 全局 / 档案
+    ├── ConfigEditor.vue    # 配置编辑器（项目 local 与 全局 global 复用）
+    ├── ProfileManager.vue  # 配置档案管理
+    └── icons.ts            # 图标统一导入
+
+src-tauri/                  # Rust 后端 + Tauri 配置
+├── Cargo.toml              # 依赖：tauri / serde / sha1 / dirs / chrono + 三个插件
+├── tauri.conf.json         # 窗口、打包、CSP 等配置
+├── capabilities/           # 权限声明（dialog / opener）
+└── src/
+    ├── main.rs             # 入口（调用 lib::run）
+    ├── lib.rs              # tauri::Builder：注册插件 + invoke_handler
+    ├── types.rs            # serde 类型：ConfigScope / GitProject / GitConfigEntry / ConfigProfile...
+    ├── util.rs             # id 生成、路径规范化、错误信息
+    ├── git.rs              # git 调用：list / set / unset / readRaw / apply
+    ├── store.rs            # ~/.git-config-manager/ 下的 projects.json / profiles.json 读写
+    └── commands.rs         # 16 个 #[tauri::command]，对应前端 api.ts 的 16 个方法
 ```
