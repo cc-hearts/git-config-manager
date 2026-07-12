@@ -1,0 +1,30 @@
+[package]
+name = "git-config-manager"
+version = "0.1.0"
+description = "集中管理多个本地项目的 Git 配置信息（user / 签名 / 编辑器 / 行为等），支持配置档案一键应用。"
+authors = ["carl-chen <ccheartszzz@gmail.com>"]
+license = "MIT"
+repository = ""
+edition = "2021"
+rust-version = "1.77.2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.11.3", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+sha1 = "0.10"
+dirs = "5"
+chrono = "0.4"

@@ -147,6 +147,7 @@ import { reactive, ref } from 'vue';
 import { message } from 'antdv-next';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from './icons';
 import type { ConfigProfile, ConfigProfileEntry, GitProject } from '../shared/types';
+import { api } from '../api';
 
 const props = defineProps<{
   profiles: ConfigProfile[];
@@ -155,7 +156,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (e: 'changed'): void }>();
 
-const api = window.gitConfig;
 const loading = ref(false);
 const saving = ref(false);
 const modalOpen = ref(false);

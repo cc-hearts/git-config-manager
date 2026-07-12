@@ -200,6 +200,7 @@ import {
   type GitProject,
   type KnownField,
 } from '../shared/types';
+import { api } from '../api';
 
 const props = defineProps<{
   project: GitProject | null;
@@ -208,8 +209,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ (e: 'refresh-project'): void }>();
-
-const api = window.gitConfig;
 
 const isGlobal = computed(() => props.scope !== 'local');
 const title = computed(() =>

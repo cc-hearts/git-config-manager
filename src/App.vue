@@ -51,8 +51,7 @@ import ConfigEditor from './components/ConfigEditor.vue';
 import ProfileManager from './components/ProfileManager.vue';
 import { darkTheme } from './theme/antd-theme';
 import type { ConfigProfile, GitProject } from './shared/types';
-
-const api = window.gitConfig;
+import { api } from './api';
 
 const projects = ref<GitProject[]>([]);
 const profiles = ref<ConfigProfile[]>([]);

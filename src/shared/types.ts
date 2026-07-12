@@ -58,7 +58,7 @@ export interface KnownField {
   localOnly?: boolean;
 }
 
-/** 暴露给渲染进程的 API（通过 contextBridge 注入到 window.gitConfig） */
+/** 暴露给渲染进程的 API（通过 Tauri invoke 调用，实现见 src/api.ts） */
 export interface GitConfigAPI {
   // 项目
   listProjects: () => Promise<GitProject[]>;

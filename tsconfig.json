@@ -15,5 +15,5 @@
     "jsx": "preserve",
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["src/**/*", "forge.config.ts"]
+  "include": ["src/**/*"]
 }

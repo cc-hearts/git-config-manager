@@ -1,45 +1,35 @@
 {
   "name": "git-config-manager",
-  "productName": "Git Config Manager",
   "version": "0.1.0",
   "description": "集中管理多个本地项目的 Git 配置信息（user / 签名 / 编辑器 / 行为等），支持配置档案一键应用。",
-  "main": ".vite/build/main.js",
   "private": true,
-  "bin": {
-    "gcm": "dist/cli.js"
-  },
+  "type": "module",
   "scripts": {
-    "dev": "electron-forge start",
-    "package": "electron-forge package",
-    "make": "electron-forge make",
-    "publish": "electron-forge publish",
-    "lint": "eslint --ext .ts,.tsx,.vue .",
-    "cli": "tsx src/cli/index.ts",
-    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/cli.js --banner:js=\"#!/usr/bin/env node\"",
-    "prepack": "pnpm build:cli"
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "lint": "eslint --ext .ts,.tsx,.vue ."
   },
   "keywords": [
     "git",
     "config",
-    "electron",
-    "desktop"
+    "tauri"
   ],
   "author": {
     "name": "carl-chen",
     "email": "ccheartszzz@gmail.com"
   },
   "license": "MIT",
+  "dependencies": {
+    "@antdv-next/icons": "^1.0.6",
+    "@tauri-apps/api": "^2",
+    "antdv-next": "^1.3.1",
+    "vue": "^3.5.13"
+  },
   "devDependencies": {
     "@antdv-next/unocss": "^1.0.3",
-    "@electron-forge/cli": "^7.11.1",
-    "@electron-forge/maker-deb": "^7.11.1",
-    "@electron-forge/maker-rpm": "^7.11.1",
-    "@electron-forge/maker-squirrel": "^7.11.1",
-    "@electron-forge/maker-zip": "^7.11.1",
-    "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
-    "@electron-forge/plugin-fuses": "^7.11.1",
-    "@electron-forge/plugin-vite": "^7.11.1",
-    "@electron/fuses": "^1.8.0",
+    "@tauri-apps/cli": "^2",
     "@types/node": "^20.11.0",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
@@ -47,27 +37,12 @@
     "@unocss/preset-uno": "^66.6.8",
     "@unocss/transformer-directives": "^66.6.8",
     "@vitejs/plugin-vue": "^5.2.4",
-    "electron": "40.6.1",
-    "esbuild": "^0.28.1",
     "eslint": "^8.57.1",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-vue": "^9.27.0",
-    "tsx": "^4.23.0",
     "typescript": "~4.5.4",
     "unocss": "^66.6.8",
     "vite": "^5.4.21"
   },
-  "dependencies": {
-    "@antdv-next/icons": "^1.0.6",
-    "antdv-next": "^1.3.1",
-    "commander": "^15.0.0",
-    "electron-squirrel-startup": "^1.0.1",
-    "vue": "^3.5.13"
-  },
-  "packageManager": "pnpm@10.33.1",
-  "pnpm": {
-    "overrides": {
-      "@electron/node-gyp": "https://codeload.github.com/electron/node-gyp/tar.gz/06b29aafb7708acef8b3669835c8a7857ebc92d2"
-    }
-  }
+  "packageManager": "pnpm@10.33.1"
 }
